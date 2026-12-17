@@ -1,173 +1,185 @@
 <div align="center">
 
-<img src="public/icon.svg" width="84" alt="Reimbo icon">
+<img src="docs/screenshots/hero.png" alt="Reimbo" width="100%" />
 
 # Reimbo
 
-**Self-hosted car expense tracker and claim report builder.**
-Snap receipts, log every ringgit, and turn a month of spending into a clean PDF claim with every receipt attached.
+**Car expenses and company claims in one place. Self-hosted, free to run, works on any phone.**
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-14532d.svg)](LICENSE)
-![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers%20·%20D1%20·%20R2-F38020?logo=cloudflare&logoColor=white)
-![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
-![PWA](https://img.shields.io/badge/PWA-offline%20ready-5A0FC8?logo=pwa&logoColor=white)
-
-[Features](#features) · [Deploy your own](#deploy-your-own) · [Architecture](#architecture) · [Local development](#local-development) · [Security](SECURITY.md)
+![React](https://img.shields.io/badge/React-19-20232a?logo=react&logoColor=61dafb)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-20232a?logo=typescript&logoColor=3178c6)
+![Vite](https://img.shields.io/badge/Vite-8-20232a?logo=vite&logoColor=ffd62e)
+![Hono](https://img.shields.io/badge/Hono-API-20232a?logo=hono&logoColor=ff5b11)
+![Cloudflare](https://img.shields.io/badge/Cloudflare-Workers%20%2B%20D1%20%2B%20R2-20232a?logo=cloudflare&logoColor=f38020)
+![PWA](https://img.shields.io/badge/PWA-offline%20ready-20232a?logo=pwa&logoColor=5a0fc8)
 
 </div>
 
----
+Reimbo is a mobile-first web app for tracking what a car costs and claiming back what you paid for it. Snap a receipt at the pump or the workshop, and at the end of the month turn the unclaimed items into a clean PDF claim with every receipt attached.
 
-## Why
-
-Company car costs (servicing, parts, add-ons, fuel, tolls) get paid in a mix of ways: your own pocket, a company card, sometimes both in one month. Claiming back the right ones means digging through receipts and spreadsheets. Reimbo keeps everything in one place and produces the paperwork.
-
-It runs on **your own Cloudflare account** inside the free tier. No servers to maintain, no subscription, and your data never leaves your account.
-
-## Screenshots
-
-<sub>Fictional demo data. Light and dark themes follow the phone setting.</sub>
-
-| Expenses | Summary | Claim and receipts | Service |
-| --- | --- | --- | --- |
-| <img src="docs/screenshots/light-expenses.png" width="200" alt="Expenses list"> | <img src="docs/screenshots/light-summary.png" width="200" alt="Spending summary"> | <img src="docs/screenshots/light-claim-detail.png" width="200" alt="Claim with receipts"> | <img src="docs/screenshots/light-service.png" width="200" alt="Service reminders"> |
-| <img src="docs/screenshots/dark-expenses.png" width="200" alt="Expenses list, dark"> | <img src="docs/screenshots/dark-summary.png" width="200" alt="Spending summary, dark"> | <img src="docs/screenshots/dark-claim-detail.png" width="200" alt="Claim with receipts, dark"> | <img src="docs/screenshots/dark-service.png" width="200" alt="Service reminders, dark"> |
-
-<img src="docs/screenshots/desktop-expenses.png" width="720" alt="Desktop expenses view">
+It was built for a company car paid for in a mix of ways (own pocket, company card, sometimes both in one month), so every payment method knows whether it should be claimed, and nothing is reimbursed twice.
 
 ## Features
 
-**Capture**
-- Add an expense in seconds from the phone, with several receipt photos or PDFs per expense.
-- Photos are resized on the device before upload: fast on mobile data and small in storage.
-- **Works offline:** expenses saved with no signal (photos included) upload automatically when you're back online.
+- **Fast capture.** Amount, payment method, category, vendor, date and odometer, with several receipt photos or PDFs per expense. Photos are resized on the phone before upload.
+- **Works offline.** No signal in the car park? The expense and its photos are saved on the phone and upload by themselves when you are back online.
+- **Claimable or not.** Each payment method is marked claimable (you paid) or not (company card). Company-card spend is listed in the report but kept out of the reimbursable total.
+- **Claims with a paper trail.** Build a claim from unclaimed items, edit a draft, and track it through draft, submitted and reimbursed. Submitted items are locked.
+- **A report your finance team will accept.** PDF with an items table, totals and a numbered receipt appendix. PDF receipts are merged in page by page as real, searchable pages. CSV and a ZIP of receipts too.
+- **Search and summary.** Search by vendor, note, category or amount. Spend by category and month, and running cost per km from odometer readings.
+- **Service reminders.** By km or date, with a banner in the app and an optional daily email.
+- **Locked down.** Rate-limited sign-in, TOTP two-factor with backup codes, change password in the app, and reset by email that still needs the 2FA code.
+- **Backed up.** Weekly snapshot to storage (newest 8 kept), one-tap ZIP of everything, and a restore script.
+- **Installable.** Add to the home screen on iOS or Android, with light and dark themes. Several cars, each with its own history.
 
-**Claims**
-- Payment methods are *claimable* (you paid) or not (company card). Company-card spend is listed but kept out of the reimbursable total.
-- Build a claim from unclaimed items, edit a draft's items, then track it through draft → submitted → reimbursed. Submitted items are locked.
-- **PDF report** with an items table, totals and a numbered receipt appendix. PDF receipts are merged in page by page as real, searchable pages. Also exports CSV and a ZIP of receipts.
+## Screenshots
 
-**Insight**
-- Search by vendor, note, category or amount.
-- Spend by category and month, plus running cost per km from odometer readings.
-- Service reminders by km or date, with an in-app banner and an optional daily email.
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/light-add.png" width="230" /><br /><sub><b>Add expense</b><br />camera, photos or PDF</sub></td>
+    <td align="center"><img src="docs/screenshots/light-expenses.png" width="230" /><br /><sub><b>Expenses</b><br />to claim, missing receipts</sub></td>
+    <td align="center"><img src="docs/screenshots/light-claim-detail.png" width="230" /><br /><sub><b>Claim</b><br />numbered receipts, PDF export</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/light-summary.png" width="230" /><br /><sub><b>Summary</b><br />by category, month and per km</sub></td>
+    <td align="center"><img src="docs/screenshots/light-service.png" width="230" /><br /><sub><b>Service</b><br />reminders by km or date</sub></td>
+    <td align="center"><img src="docs/screenshots/dark-expenses.png" width="230" /><br /><sub><b>Dark mode</b><br />follows the phone</sub></td>
+  </tr>
+</table>
 
-**Platform**
-- Installable PWA for Android, iOS and desktop, with light and dark themes.
-- Multiple cars, each with its own expenses and service history.
-- Rate-limited sign-in, TOTP two-factor with backup codes, password change and email reset (still gated by 2FA).
-- Weekly automatic backup to R2 (newest 8 kept), one-tap ZIP export, and a restore script.
+<sub>Screenshots use demo data.</sub>
 
-## Deploy your own
+## How it works
 
-Each deployment is a private, single-user copy with its own database, storage, URL and password.
-
-**You need:** Node.js 20+, a free Cloudflare account with R2 enabled. About 15 minutes.
-
-```bash
-git clone https://github.com/<your-github-username>/reimbo.git && cd reimbo
-npm install
-npx wrangler login
-
-npx wrangler d1 create reimbo                 # copy the database_id it prints
-cp wrangler.jsonc wrangler.local.jsonc        # then paste the id into wrangler.local.jsonc
-npx wrangler r2 bucket create reimbo-receipts
-
-npm run db:remote                             # create the tables
-npm run deploy                                # prints https://reimbo.<your-subdomain>.workers.dev
-npm run secret -- SESSION_SECRET              # a long random string
-npm run secret -- APP_PASSWORD                # your sign-in password
+```
+Phone (React PWA)  ──/api──▶  Cloudflare Worker (Hono)  ──▶  D1 (SQLite)
+   │  IndexedDB offline queue          │                  └──▶  R2 (receipts, backups)
+   └─ PDF / CSV / ZIP built here       └── cron: weekly backup, daily reminder ──▶ Resend (optional)
 ```
 
-Open the URL, sign in, add your car and payment methods in **Setup**, turn on two-factor, and add the app to your home screen.
+- **One Worker does everything.** It serves the app shell straight from the edge and runs code only for `/api/*`.
+- **Your own Cloudflare account.** Each copy has its own database, storage, URL and password. There is no central server.
+- **Documents are built in the browser.** jsPDF draws the report, pdf-lib merges PDF receipts in, fflate zips. The server never renders anything, so it stays small and free.
+- **Money is integer cents.** No floating point anywhere in totals. Dates are plain `YYYY-MM-DD`.
+- **Offline queue.** Expenses saved offline sit in IndexedDB. After the first upload the server's id is stored, so a retry never creates a duplicate.
+- **Auth without a library.** Password (PBKDF2 once changed), HMAC-signed cookies and RFC 6238 TOTP, all on Web Crypto. Changing the password signs out every device.
 
-📖 **Full step-by-step guide, with email reminders, custom domains, updates, backups and troubleshooting: [docs/DEPLOY.md](docs/DEPLOY.md)**
-
-> Your IDs live in `wrangler.local.jsonc` and your secrets in Cloudflare, never in git. `npm run check:public` scans for leaks before you push to a public fork.
-
-## Architecture
-
-```mermaid
-flowchart LR
-  subgraph Phone["Phone / browser (PWA)"]
-    UI["React app"]
-    IDB[("IndexedDB<br/>offline queue")]
-    PDF["jsPDF + pdf-lib<br/>report builder"]
-  end
-  subgraph CF["Your Cloudflare account"]
-    W["Worker<br/>Hono API + static assets"]
-    D1[("D1<br/>SQLite")]
-    R2[("R2<br/>receipts, backups")]
-    Cron["Cron triggers"]
-  end
-  Resend["Resend<br/>(optional email)"]
-
-  UI -- "/api" --> W
-  UI <--> IDB
-  UI --> PDF
-  W --> D1
-  W --> R2
-  Cron --> W
-  W -.-> Resend
-```
-
-- **One Worker** serves the app shell from the edge and handles `/api/*`. Static requests never run code.
-- **Documents are built in the browser** (PDF, CSV, ZIP), so the server stays tiny and free.
-- **Money is integer cents**; dates are `YYYY-MM-DD`.
-- **Auth** is a shared password plus TOTP on Web Crypto, with HMAC-signed cookies. No auth dependency.
-
-More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+More detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Tech stack
 
-| Layer | Choice |
+| Area | Choice |
 | --- | --- |
-| Frontend | React 19, TypeScript, Vite, hand-written CSS with design tokens |
-| API | [Hono](https://hono.dev) on Cloudflare Workers |
-| Database | Cloudflare D1 (SQLite) with versioned migrations |
-| Storage | Cloudflare R2 |
-| Documents | jsPDF, pdf-lib, fflate (all client-side) |
+| UI | React 19, TypeScript, hand-written CSS with design tokens, Bricolage Grotesque and IBM Plex |
+| Build | Vite 8, service worker for the installable offline shell |
+| API | Hono on Cloudflare Workers |
+| Data | Cloudflare D1 (SQLite) with versioned migrations, R2 for receipts and backups |
+| Documents | jsPDF, pdf-lib and fflate, all in the browser |
 | Email | Resend (optional) |
-| Auth | PBKDF2, HMAC cookies, RFC 6238 TOTP, written against Web Crypto |
 
-## Local development
+## Deploy your own copy
+
+This repo is the code only. You run your own copy on your own free Cloudflare account, so nothing is shared with the author and nobody else pays for your usage. About 15 minutes.
+
+**Step 1. Get the code.** Click **Use this template** (or **Fork**) at the top of this page, then clone your copy and install:
 
 ```bash
-cp .dev.vars.example .dev.vars
-npm run db:local
-npm run dev:api        # API on :8787
-npm run dev:web        # app on :5173, proxies /api
-node scripts/seed-demo.mjs   # optional fictional data
+git clone https://github.com/<your-username>/reimbo.git
+cd reimbo
+npm install
 ```
 
-| Script | What it does |
+**Step 2. Connect Cloudflare.** Sign up free at [cloudflare.com](https://dash.cloudflare.com/sign-up), enable **R2** once in the dashboard, then run `npx wrangler login`.
+
+**Step 3. Create your database and storage.**
+
+```bash
+npx wrangler d1 create reimbo                    # note the database_id it prints
+cp wrangler.jsonc wrangler.local.jsonc           # paste that id into wrangler.local.jsonc
+npx wrangler r2 bucket create reimbo-receipts
+npm run db:remote                                # creates the tables
+```
+
+`wrangler.local.jsonc` is git-ignored, so your IDs never reach GitHub.
+
+**Step 4. Deploy and set your password.**
+
+```bash
+npm run deploy                                   # prints https://reimbo.<your-subdomain>.workers.dev
+npm run secret -- SESSION_SECRET                 # a long random string
+npm run secret -- APP_PASSWORD                   # your sign-in password
+```
+
+**Step 5. Use it.** Open your link, sign in, add your car and payment methods in **Setup**, turn on two-factor, and add the app to your home screen.
+
+The full guide covers Windows commands, email reminders, custom domains, updating, backups and troubleshooting: **[docs/DEPLOY.md](docs/DEPLOY.md)**.
+
+### Run it locally
+
+**Prerequisites:** Node 20+.
+
+```bash
+cp .dev.vars.example .dev.vars     # local-only password and secret
+npm run db:local
+npm run dev:api                    # API on http://localhost:8787
+npm run dev:web                    # app on http://localhost:5173
+node scripts/seed-demo.mjs         # optional demo data
+```
+
+### Scripts
+
+| Command | What it does |
 | --- | --- |
-| `npm run build` | Type-check app and Worker, then build |
-| `npm run deploy` | Build and deploy using `wrangler.local.jsonc` |
+| `npm run dev:web` / `dev:api` | Start the app and the local API |
+| `npm run build` | Type-check the app and the Worker, then build |
+| `npm run deploy` | Build and deploy with your `wrangler.local.jsonc` |
 | `npm run db:remote` | Apply new migrations to your deployed database |
 | `npm run secret -- NAME` | Set a Worker secret |
-| `npm run check:public` | Fail if keys, emails, real URLs or your IDs would be published |
+| `npm run check:public` | Scan for keys, emails, real URLs and your own IDs before publishing |
 
-## Project layout
+## Project structure
 
 ```
-src/          React app: screens, offline queue, PDF builder
-worker/       Hono API: auth, expenses, claims, service, 2FA, backup, reminders
-migrations/   D1 schema, applied in order
-scripts/      wrangler wrapper, leak check, restore, demo seed, screenshots, test scripts
-public/       manifest, service worker, icons
-docs/         deploy guide, architecture notes, screenshots
+src/
+├─ App.tsx            shell, tabs, sync triggers, toasts
+├─ AddExpense.tsx     quick add, offline fallback
+├─ ExpenseForm.tsx    amount, method, category, receipts (camera, photos, PDF)
+├─ ExpenseList.tsx    list, filters, search, edit
+├─ Summary.tsx        spend by category and month, cost per km
+├─ Claims.tsx         build, edit items, status, exports
+├─ pdf.ts             PDF report with receipt appendix, CSV, ZIP
+├─ offline.ts         IndexedDB queue and sync
+├─ Service.tsx        odometer and reminders
+├─ Settings.tsx       cars, payment methods, 2FA, password, backup
+└─ styles.css         design tokens, light and dark themes
+worker/
+├─ index.ts           auth, cars, payment methods, expenses, receipts, cron entry
+├─ claims.ts          claims lifecycle and items
+├─ service.ts         reminders and odometer
+├─ twofa.ts           TOTP and backup codes
+├─ password.ts        change and reset by email
+├─ backup.ts          dumps and weekly snapshot
+└─ reminders.ts       daily reminder email
+migrations/           D1 schema, applied in order
+scripts/
+├─ wrangler.mjs       runs wrangler with your local config
+├─ check-public.mjs   pre-publish scan for secrets
+└─ restore.mjs        rebuild a database from a backup
 ```
+
+## Security notes
+
+- One user per copy. The password and 2FA protect everything, including receipt files.
+- Secrets live in Cloudflare as Worker secrets. Never commit `.dev.vars` or `wrangler.local.jsonc`; both are in `.gitignore`.
+- Run `npm run check:public` before pushing a public fork.
+- See [SECURITY.md](SECURITY.md) for the full model and how to report a problem.
 
 ## Roadmap
 
-See [PLAN.md](PLAN.md). Ideas include fuel economy tracking (km/L), automated tests in CI, and optional multi-user accounts.
+- Fuel economy (litres, price per litre, km/L)
+- Currency and time zone as settings (currently RM and UTC+8, see [Customising](docs/DEPLOY.md#customising-for-your-country))
+- Automated tests in CI
 
-## Contributing
+---
 
-Issues and pull requests are welcome. Please run `npm run build` and `npm run check:public` before opening a PR.
-
-## License
-
-[MIT](LICENSE) © Liew Yu Yuan
+<sub>Released under the [MIT License](LICENSE). Built with React, Hono and Cloudflare.</sub>
