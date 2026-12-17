@@ -1,0 +1,9 @@
+# Local development secrets. Copy this file to .dev.vars (git-ignored).
+# These are only used by `npm run dev:api` on your own machine. Production secrets are set with `npm run secret`.
+APP_PASSWORD=change-me-locally
+SESSION_SECRET=any-long-random-string-for-local-use
+
+# Optional, only for testing emails locally
+# RESEND_API_KEY=
+# REMINDER_EMAIL=you@example.com
+# MAIL_FROM=Reimbo <reimbo@yourdomain.com>
