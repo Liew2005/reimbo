@@ -1,6 +1,8 @@
 export type Env = {
   DB: D1Database
   RECEIPTS: R2Bucket
+  /** Workers AI, for receipt scanning. Optional: without it the scan button explains how to add it. */
+  AI?: Ai
   APP_PASSWORD: string
   SESSION_SECRET: string
   RESEND_API_KEY?: string

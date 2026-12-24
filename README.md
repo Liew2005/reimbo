@@ -28,6 +28,7 @@ It was built for a company car paid for in a mix of ways (own pocket, company ca
 - **A report your finance team will accept.** PDF with an items table, totals and a numbered receipt appendix. PDF receipts are merged in page by page as real, searchable pages. CSV and a ZIP of receipts too.
 - **Search and summary.** Search by vendor, note, category or amount. Spend by category and month, and running cost per km from odometer readings.
 - **Service roadmap.** Pick your car model and get the manufacturer's recommended services, each with its source. Reimbo learns how much you drive, predicts when each item is due, and groups them into workshop visits.
+- **Reads your receipts.** Scan service receipts already uploaded, photos or PDFs, and Reimbo suggests what was done and at what mileage. You confirm before anything is logged. Runs on Cloudflare Workers AI in your own account, inside the free allowance.
 - **Reminders before it is late.** By km or time, whichever comes first: a banner in the app and optional emails at 30 days, 7 days and when overdue.
 - **Locked down.** Rate-limited sign-in, TOTP two-factor with backup codes, change password in the app, and reset by email that still needs the 2FA code.
 - **Backed up.** Weekly snapshot to storage (newest 8 kept), one-tap ZIP of everything, and a restore script.
@@ -76,6 +77,7 @@ More detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | API | Hono on Cloudflare Workers |
 | Data | Cloudflare D1 (SQLite) with versioned migrations, R2 for receipts and backups |
 | Documents | jsPDF, pdf-lib and fflate, all in the browser |
+| AI | Cloudflare Workers AI (Mistral Small 3.1) for reading receipts (optional) |
 | Email | Resend (optional) |
 
 ## Deploy your own copy
@@ -153,6 +155,7 @@ src/
 ├─ offline.ts         IndexedDB queue and sync
 ├─ Service.tsx        odometer, predicted visits, reminders, service log
 ├─ Roadmap.tsx        pick a car model and review its schedule
+├─ Scan.tsx           read receipts, review, add to the service log
 ├─ Settings.tsx       cars, payment methods, 2FA, password, backup
 └─ styles.css         design tokens, light and dark themes
 worker/
@@ -161,6 +164,8 @@ worker/
 ├─ service.ts         reminders, odometer, roadmap
 ├─ predict.ts         usage rate, due dates, visit planning (pure)
 ├─ schedules.ts       service schedules per car model, with sources
+├─ scan.ts            receipt reading with Workers AI, daily limit
+├─ receipt.ts         turns receipt text into service items (pure)
 ├─ twofa.ts           TOTP and backup codes
 ├─ password.ts        change and reset by email
 ├─ backup.ts          dumps and weekly snapshot

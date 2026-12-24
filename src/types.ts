@@ -105,6 +105,22 @@ export type Reminder = {
   progress: number
 }
 
+export type ScanItem = {
+  expense_id: number
+  date: string
+  vendor: string | null
+  note: string | null
+  km: number | null
+  items: { id: number; name: string; already: boolean }[]
+  lines: string[]
+  /** Bill from a parts shop with no labour: bought, maybe not fitted. */
+  parts_only: boolean
+  warning: string | null
+  receipts: number[]
+  unread: number
+  errors: string[]
+}
+
 export type CarProfile = { id: number; name: string; model_key: string | null; year: number | null; registered: string | null; monthly_km: number | null; heavy_use: number }
 
 export type OdoPoint = { id: number; km: number; date: string; source: string }

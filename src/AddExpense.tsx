@@ -10,7 +10,7 @@ type Props = { cars: Car[]; methods: PaymentMethod[]; carId: number; toast: (m: 
 
 export function AddExpense({ cars, methods, carId, toast, onSaved }: Props) {
   const [n, setN] = useState(0)
-  const [log, setLog] = useState<{ v: ExpenseValues; reminders: Reminder[] } | null>(null)
+  const [log, setLog] = useState<{ id: number; v: ExpenseValues; reminders: Reminder[] } | null>(null)
 
   async function submit(v: ExpenseValues, files: File[]) {
     const prepared: QueuedFile[] = []
@@ -48,7 +48,7 @@ export function AddExpense({ cars, methods, carId, toast, onSaved }: Props) {
     onSaved()
     // A workshop bill: offer to tick off what was done, so the reminders reset.
     if (v.category === 'service' || v.category === 'parts') {
-      api.get<ServiceData>(`/service?car_id=${v.car_id}`).then((d) => { if (d.reminders.length) setLog({ v, reminders: d.reminders }) }).catch(() => {})
+      api.get<ServiceData>(`/service?car_id=${v.car_id}`).then((d) => { if (d.reminders.length) setLog({ id, v, reminders: d.reminders }) }).catch(() => {})
     }
   }
 
@@ -57,7 +57,7 @@ export function AddExpense({ cars, methods, carId, toast, onSaved }: Props) {
       <div className="pagehead"><h1 className="disp">Add expense</h1></div>
       <ExpenseForm key={n} cars={cars} methods={methods} carId={carId} submitLabel="Save expense" onSubmit={submit} />
       {log && (
-        <LogSheet title="What was done?" carId={log.v.car_id} reminders={log.reminders} preset={[]} date={log.v.date} km={log.v.odometer_km}
+        <LogSheet title="What was done?" expenseId={log.id} carId={log.v.car_id} reminders={log.reminders} preset={[]} date={log.v.date} km={log.v.odometer_km}
           onClose={() => setLog(null)} onSaved={(c) => { setLog(null); toast(`${c} ${c === 1 ? 'reminder' : 'reminders'} updated`); onSaved() }} />
       )}
     </>

@@ -12,6 +12,7 @@ Reimbo is a **single-user, self-hosted** app. Every deployment is separate: its 
 | Sessions | HMAC-signed, `HttpOnly`, `Secure`, `SameSite` cookies; changing the password signs out every device |
 | Password reset | Single-use email link, 15-minute expiry, only its hash stored; still requires the 2FA code when 2FA is on |
 | Receipts | Private R2 bucket, served only to a signed-in session |
+| Receipt scanning | Runs on Workers AI in the deployer's own Cloudflare account, only when asked; receipt text is treated as data and nothing is saved without confirmation |
 | Secrets | Cloudflare Worker secrets only; never in the repository (`npm run check:public` guards this) |
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#authentication) for details.

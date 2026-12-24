@@ -76,6 +76,12 @@ Cron `0 1 * * *` (09:00 Malaysia) emails through Resend. Each item is mailed abo
 
 An item with no history stays "Set last done" rather than being guessed, unless the car has not reached its first interval yet.
 
+### Reading receipts (`scan.ts`, `receipt.ts`)
+- **The AI only copies.** Mistral Small 3.1 on Workers AI returns the item lines, mileage, plate and whether labour was charged. PDFs with text go through `toMarkdown` first. Which reminder a line belongs to is decided by fixed rules in `receipt.ts`, covered by `npm test`, so "oil separator" or "radiator cap" never counts as a fluid change.
+- **Nothing is logged without confirmation.** Bills with parts but no labour start unticked, because buying a part does not mean it was fitted. A mileage that does not fit the other readings is dropped with a warning, as is a different plate.
+- **Free by design.** A receipt costs about 90 neurons of the 10,000 free per day. Results are cached in `receipts.scan`, and the app stops at 60 reads a day.
+- The model was picked by testing against real Malaysian receipts, including creased and sideways photos.
+
 ### Adding a car model
 Add a block to `SCHEDULES` in `worker/schedules.ts` using the manufacturer's own schedule, link the source for every item, and run `npm test`.
 

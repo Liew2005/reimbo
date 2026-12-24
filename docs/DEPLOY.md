@@ -188,6 +188,8 @@ When new versions are released:
    npm run deploy
    ```
 
+   Upgrading from before 1.2? Copy the `"ai"` line from `wrangler.jsonc` into your `wrangler.local.jsonc` first, or receipt scanning stays off.
+
 Your data is untouched by updates. Migrations only add to the schema.
 
 ## Backups and restore
@@ -256,5 +258,7 @@ Amounts are stored as integer cents, so any two-decimal currency works.
 ## Costs
 
 Reimbo is built to fit Cloudflare's free tiers with a lot of room to spare for one person: Workers (requests), D1 (database) and R2 (10 GB of storage free each month). Receipts are compressed on the phone before upload, so 10 GB is tens of thousands of receipts. Check the current limits on [Cloudflare's pricing pages](https://developers.cloudflare.com/workers/platform/pricing/).
+
+Receipt scanning uses Workers AI, which includes a free daily allowance. The app stops at 60 receipts a day to stay inside it. Remove the `"ai"` line from your config if you don't want receipts read by AI.
 
 Resend's free plan covers a daily reminder email comfortably.

@@ -1,7 +1,7 @@
 {
   "name": "reimbo",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Self-hosted car expense tracker and claim report builder on the Cloudflare free tier.",
   "license": "MIT",
   "repository": "github:Liew2005/reimbo",

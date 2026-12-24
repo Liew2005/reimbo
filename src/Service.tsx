@@ -2,8 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { PAPERWORK } from '../worker/predict'
 import { api, ApiError } from './api'
 import { RoadmapSheet } from './Roadmap'
+import { ScanSheet } from './Scan'
 import { Sheet } from './sheet'
-import type { Reminder, ServiceData, Visit } from './types'
+import type { Reminder, ScanItem, ServiceData, Visit } from './types'
 import { Icon } from './ui'
 import { fmtDate, km, monthLabel, today } from './util'
 
@@ -42,6 +43,7 @@ export function Service({ carId, toast, onChanged }: Props) {
   const [odo, setOdo] = useState('')
   const [log, setLog] = useState<number[] | null>(null)
   const [roadmap, setRoadmap] = useState(false)
+  const [scan, setScan] = useState(false)
   const [edit, setEdit] = useState<Reminder | 'new' | null>(null)
   const [err, setErr] = useState('')
 
@@ -121,8 +123,11 @@ export function Service({ carId, toast, onChanged }: Props) {
         {unknown.length > 0 && (
           <div className="card" style={{ display: 'grid', gap: 10 }}>
             <b style={{ fontSize: 16 }}>{unknown.length} {unknown.length === 1 ? 'item needs' : 'items need'} a starting point</b>
-            <span className="muted" style={{ fontSize: 14 }}>Log your past services from the receipts or service book. No record? Ask the workshop to check these at your next visit: {unknown.map((r) => r.name).join(', ')}.</span>
-            <button className="btn2 sm" style={{ justifySelf: 'start' }} onClick={() => setLog([])}>Log a past service</button>
+            <span className="muted" style={{ fontSize: 14 }}>Scan the receipts you already uploaded, or log a past service from the service book. No record? Ask the workshop to check these at your next visit: {unknown.map((r) => r.name).join(', ')}.</span>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button className="btn sm" onClick={() => setScan(true)}>Scan receipts</button>
+              <button className="btn2 sm" onClick={() => setLog([])}>Log a past service</button>
+            </div>
           </div>
         )}
 
@@ -140,6 +145,7 @@ export function Service({ carId, toast, onChanged }: Props) {
             <div className="group-h">
               <span className="lab">All items</span>
               <span style={{ display: 'flex', gap: 14 }}>
+                <button className="linkbtn" onClick={() => setScan(true)}>Scan receipts</button>
                 {data.car.model_key && <button className="linkbtn" onClick={() => setRoadmap(true)}>Roadmap</button>}
                 <button className="linkbtn" onClick={() => setEdit('new')}>Add</button>
               </span>
@@ -164,6 +170,7 @@ export function Service({ carId, toast, onChanged }: Props) {
         )}
       </div>
       {log && <LogSheet carId={carId} reminders={reminders} preset={log} onClose={() => setLog(null)} onSaved={(n) => { setLog(null); toast(`${n} ${n === 1 ? 'item' : 'items'} logged`); load() }} />}
+      {scan && <ScanSheet carId={carId} toast={toast} onClose={(changed) => { setScan(false); if (changed) load() }} />}
       {roadmap && <RoadmapSheet car={data.car} reminders={reminders} onClose={() => setRoadmap(false)} onSaved={() => { setRoadmap(false); toast('Roadmap saved'); load() }} />}
       {edit && <ReminderSheet carId={carId} r={edit === 'new' ? null : edit} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); load() }} />}
     </>
@@ -193,8 +200,8 @@ function Visits({ visits }: { visits: Visit[] }) {
 }
 
 /** Tick everything done at one service. Also used for past services and after saving a Service expense. */
-export function LogSheet({ carId, reminders, preset, date: d0, km: k0, title, onClose, onSaved }: {
-  carId: number; reminders: Reminder[]; preset: number[]; date?: string; km?: string; title?: string; onClose: () => void; onSaved: (n: number) => void
+export function LogSheet({ carId, reminders, preset, date: d0, km: k0, title, expenseId, onClose, onSaved }: {
+  carId: number; reminders: Reminder[]; preset: number[]; date?: string; km?: string; title?: string; expenseId?: number; onClose: () => void; onSaved: (n: number) => void
 }) {
   const [date, setDate] = useState(d0 ?? today())
   const [k, setK] = useState(k0 ?? '')
@@ -203,15 +210,34 @@ export function LogSheet({ carId, reminders, preset, date: d0, km: k0, title, on
   const [busy, setBusy] = useState(false)
   const toggle = (id: number) => setSel((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n })
 
+  // For a just-saved expense: read its receipt and tick what it lists. Ticks made by hand meanwhile are kept.
+  const [hint, setHint] = useState(expenseId ? 'Reading the receipt\u2026' : '')
+  useEffect(() => {
+    if (!expenseId) return
+    let on = true
+    api.post<ScanItem>(`/scan/${expenseId}`).then((s) => {
+      if (!on) return
+      if (s.km) setK((cur) => cur || String(s.km))
+      const found = s.items.map((i) => i.id)
+      if (!found.length) return setHint(s.receipts.length ? 'Nothing recognised on the receipt. Tick what was done.' : '')
+      if (s.parts_only) return setHint(`Parts only: ${s.items.map((i) => i.name).join(', ')}. Tick once fitted, or close this for now.`)
+      setSel((cur) => new Set([...cur, ...found]))
+      setHint('Ticked from your receipt. Check before you save.')
+    }).catch(() => { if (on) setHint('Could not read the receipt. Tick what was done.') })
+    return () => { on = false }
+  }, [expenseId])
+
   async function save(e: React.FormEvent) {
     e.preventDefault()
     setBusy(true)
     setErr('')
-    try { await api.post('/service-log', { car_id: carId, date, km: k || null, ids: [...sel] }); onSaved(sel.size) } catch (x) { setErr(x instanceof Error ? x.message : 'Failed'); setBusy(false) }
+    const body = { car_id: carId, date, km: k || null, ids: [...sel] }
+    try { await api.post(expenseId ? `/scan/${expenseId}/apply` : '/service-log', body); onSaved(sel.size) } catch (x) { setErr(x instanceof Error ? x.message : 'Failed'); setBusy(false) }
   }
   return (
     <Sheet title={title ?? 'Log a service'} onClose={onClose}>
       <form className="stack" onSubmit={save}>
+        {hint && <span className="tag plain" role="status" style={{ height: 'auto', whiteSpace: 'normal', padding: '6px 10px', fontSize: 13 }}>{hint}</span>}
         <div className="row2">
           <label><span className="lab">Done on</span><input type="date" value={date} max={today()} onChange={(e) => setDate(e.target.value)} required /></label>
           <label><span className="lab">At km</span><input inputMode="numeric" value={k} onChange={(e) => setK(e.target.value.replace(/\D/g, ''))} placeholder="blank = estimate" /></label>

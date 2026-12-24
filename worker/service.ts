@@ -10,7 +10,7 @@ type CarRow = { id: number; name: string; model_key: string | null; year: number
 const REMINDER_COLS = 'id, car_id, name, interval_km, interval_months, last_done_date, last_done_km, template_key, first_km'
 
 /** Everything known about a car's odometer: clean readings, daily usage, and today's estimate. */
-async function carContext(db: D1Database, car: CarRow) {
+export async function carContext(db: D1Database, car: CarRow) {
   const { results } = await db
     .prepare(
       `SELECT id, km, date, source FROM (
@@ -27,10 +27,10 @@ async function carContext(db: D1Database, car: CarRow) {
   return { good, ignored, usage, odo: good[good.length - 1] ?? null, est_km: kmAt(good, usage, today), today }
 }
 
-const getCar = (db: D1Database, id: number) =>
+export const getCar = (db: D1Database, id: number) =>
   db.prepare('SELECT id, name, model_key, year, registered, monthly_km, heavy_use FROM cars WHERE id = ?').bind(id).first<CarRow>()
 
-const getReminders = async (db: D1Database, carId: number) =>
+export const getReminders = async (db: D1Database, carId: number) =>
   (await db.prepare(`SELECT ${REMINDER_COLS} FROM service_reminders WHERE car_id = ? AND archived = 0 ORDER BY id`).bind(carId).all<ReminderRow>()).results
 
 const clearMarker = (db: D1Database, id: number) => db.prepare('DELETE FROM auth_kv WHERE key = ?').bind(`reminder_sent_${id}`)
@@ -175,7 +175,7 @@ app.delete('/api/reminders/:id', async (c) => {
 })
 
 /** Marks several reminders done in one go. Older entries never overwrite newer history, so past services can be filled in any order. */
-async function logService(db: D1Database, car: CarRow, ids: number[], date: string, kmIn: number | null) {
+export async function logService(db: D1Database, car: CarRow, ids: number[], date: string, kmIn: number | null) {
   const ctx = await carContext(db, car)
   const km = kmIn ?? kmAt(ctx.good, ctx.usage, date) // left blank: estimated for that date
   const stmts: D1PreparedStatement[] = []

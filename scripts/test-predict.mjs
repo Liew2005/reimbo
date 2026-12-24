@@ -1,5 +1,6 @@
 // Unit checks for the service prediction and schedule library. Usage: npm test   (Node 22.18+ runs the .ts files directly)
 import { addDays, addMonths, cleanPoints, computeReminder, daysBetween, emailStage, kmAt, planVisits, usageRate } from '../worker/predict.ts'
+import { parseScan, reminderKind, serviceKinds } from '../worker/receipt.ts'
 import { intervalFor, matchReminder, SCHEDULES } from '../worker/schedules.ts'
 
 let fails = 0
@@ -87,6 +88,26 @@ const names = ['Engine oil', 'Tyre rotation', 'Brake fluid', 'Road tax', 'Insura
 const m = (key) => matchReminder({ key }, names)?.name ?? null
 check('existing reminders are recognised', m('engine_oil') === 'Engine oil' && m('cabin_filter') === 'Aircon filter' && m('air_filter') === 'Air filter' && m('hv_filter') === 'Hybrid battery filter' && m('spark_plugs') === null, names.map((n) => n.name))
 check('heavy use shortens oil only', intervalFor(SCHEDULES[0].items[0], true).km === 5000 && intervalFor(SCHEDULES[0].items[1], true).km === 30000)
+
+// receipts (wording taken from real Malaysian workshop bills)
+const kinds = (...l) => [...serviceKinds(l)].sort().join()
+check('big service bill', kinds('VALVE COVER GASKET', 'OIL SEPARATOR (O)', 'ENGINE MOUNTING SET', 'FRONT BRAKE PAD', 'BRAKE FLUID DOT 4 1L', 'SERVICE ENGINE OIL, AUTO TRANSMISSION FLUID, OIL FILTER (CUSTOMER BRING), BRAKE BLEEDING', 'WORKMANSHIP') === 'brake_fluid,engine_oil,transmission_fluid', kinds('SERVICE ENGINE OIL, AUTO TRANSMISSION FLUID, OIL FILTER'))
+check('repairs are not services', kinds('ABSORBER ORI FRONT', 'NEW ORI ABS MASTER PUMP ASSEMBLY', 'ENGINE MOUNTING SET', 'VALVE COVER GASKET', 'OIL SEPARATOR (O)', 'FRONT BRAKE PAD', 'BULB', 'COOLANT HOSE', 'RADIATOR CAP', 'OIL SEAL', 'WATER PUMP', 'SPARK PLUG CABLE', 'CANISTER HOSE SET') === '', kinds('COOLANT HOSE', 'RADIATOR CAP', 'SPARK PLUG CABLE'))
+check('plugs and air filter', kinds('SPARK PLUG P7 (DR17YIR-1)', 'AIR FILTER') === 'air_filter,spark_plugs')
+check('aircon blower filter is the cabin filter', kinds('A/C BY PASS BLOWER', 'A/C BLOWER FILTER', 'FLASH SISTEM GAS & COMPRESSOR OIL') === 'cabin_filter', kinds('A/C BLOWER FILTER'))
+check('air cond filter vs air filter', kinds('AIRCOND FILTER') === 'cabin_filter' && kinds('AIR COND FILTER') === 'cabin_filter' && kinds('AIR FILTER') === 'air_filter')
+check('oil by grade', kinds('YZZE1/N2 OIL FILTER (G) THAI', 'TOYOTA FULLY 0W20 ENG OIL [G] 4L') === 'engine_oil')
+check('ATF, also when misread as ATE', kinds('TOYOTA ATF.WS (G) THAILAND') === 'transmission_fluid' && kinds('PROTON X70 CBU 3292 ATE OIL (G)') === 'transmission_fluid')
+check('coolant', kinds('TOYOTA RADIATOR COOLANT [G] 4L') === 'coolant')
+check('alignment is not rotation', kinds('BALANCING AND ALIGNMENT') === '' && kinds('TYRE ROTATION') === 'tyre_rotation')
+check('Malay wording', kinds('Tukar minyak hitam', 'Palam pencucuh') === 'engine_oil,spark_plugs' && kinds('Pembaharuan Cukai Jalan') === 'road_tax')
+check('expense note counts', kinds('WORKMANSHIP', 'Workmanship for engine oil change') === 'engine_oil')
+check('reminder names map to kinds', reminderKind({ name: 'Tyre rotation', template_key: null }) === 'tyre_rotation' && reminderKind({ name: 'Engine oil', template_key: null }) === 'engine_oil' && reminderKind({ name: 'X', template_key: 'hv_filter' }) === 'hv_filter' && reminderKind({ name: 'Dashcam', template_key: null }) === null)
+let sc = parseScan('```json\n{"mileage_km": "77,632 KM", "plate": "W 1234 A", "lines": ["A", 5, " "], "labour": true}\n```')
+check('fenced reply is parsed and cleaned', sc.km === 77632 && sc.plate === 'W1234A' && sc.lines.join() === 'A' && sc.labour, sc)
+sc = parseScan({ mileage_km: 12, plate: null, lines: [], labour: null })
+check('silly mileage dropped', sc.km === null && sc.plate === null && !sc.labour, sc)
+check('prose or broken replies are rejected', parseScan('I cannot read this') === null && parseScan('{"lines": [') === null && parseScan({}) === null && parseScan(undefined) === null)
 
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED')
 process.exit(fails ? 1 : 0)

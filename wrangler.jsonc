@@ -20,6 +20,8 @@
       "migrations_dir": "migrations"
     }
   ],
+  // Receipt scanning. Free within the daily Workers AI allowance; the app also limits itself to 60 receipts a day.
+  "ai": { "binding": "AI" },
   // Weekly backup: Sunday 19:00 UTC = Monday 03:00 Malaysia time.
   // Daily service-reminder email: 01:00 UTC = 09:00 Malaysia time.
   "triggers": { "crons": ["0 19 * * SUN", "0 1 * * *"] },

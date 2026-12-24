@@ -9,7 +9,7 @@ Track car spending (service, parts, add-ons, fuel, tolls), keep every receipt, a
 - Single user: shared password, signed cookie, optional 2FA.
 - Stack, all Cloudflare free tier: React + Vite PWA, Hono on a Worker, D1, R2.
 - Money is stored as integer sen. Dates use Malaysia time.
-- Receipt reading with Gemini was considered and dropped (manual entry is fast enough).
+- Receipt reading for expense entry was dropped (manual entry is fast enough). It is used only to fill the service log, with Workers AI rather than Gemini: no extra key, and it stays in the same account.
 
 ## Data model
 - `cars`: name, plate, notes, archived
@@ -32,7 +32,8 @@ Track car spending (service, parts, add-ons, fuel, tolls), keep every receipt, a
 6. **Polish (done):** redesigned UI (light/dark), PNG app icons, search, summary by category and month, running cost per km, offline queue with auto-upload.
 7. **Open source (done):** self-deploy guide, template `wrangler.jsonc` with a git-ignored `wrangler.local.jsonc`, config check on start-up, `check:public` leak scanner, configurable email sender.
 8. **Service roadmap (done):** per-model schedules with sources (Prius C, X70 1.8 6AT and 7DCT), usage-based prediction, two-year visit plan, service log, staged reminder emails, odometer nudge.
-9. **Ideas, not started:**
+9. **Receipt scanning (done):** Workers AI copies the text, fixed rules decide what it means, the user confirms. Cached per receipt, 60 a day.
+10. **Ideas, not started:**
    - AI lookup of schedules for cars not in the library (needs the user's own API key, review before saving)
    - More models in the library
    - Fuel tracking (litres, price per litre, km/L)

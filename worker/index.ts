@@ -1,6 +1,7 @@
 import { Hono, type Context } from 'hono'
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie'
 import serviceApp from './service'
+import scanApp from './scan'
 import claimsApp from './claims'
 import backupApp, { runBackup } from './backup'
 import { runReminders } from './reminders'
@@ -322,6 +323,7 @@ async function lockedByReceipt(db: D1Database, receiptId: number): Promise<strin
 }
 
 app.route('/', serviceApp)
+app.route('/', scanApp)
 app.route('/', claimsApp)
 app.route('/', twofaApp)
 app.route('/', passwordPrivate)
