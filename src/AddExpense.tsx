@@ -2,13 +2,15 @@ import { useState } from 'react'
 import { api } from './api'
 import { ExpenseForm } from './ExpenseForm'
 import { addQueued, isNetworkError, type QueuedFile } from './offline'
-import type { Car, ExpenseValues, PaymentMethod } from './types'
+import { LogSheet } from './Service'
+import type { Car, ExpenseValues, PaymentMethod, Reminder, ServiceData } from './types'
 import { prepareReceipt, rm } from './util'
 
 type Props = { cars: Car[]; methods: PaymentMethod[]; carId: number; toast: (m: string) => void; onSaved: () => void }
 
 export function AddExpense({ cars, methods, carId, toast, onSaved }: Props) {
   const [n, setN] = useState(0)
+  const [log, setLog] = useState<{ v: ExpenseValues; reminders: Reminder[] } | null>(null)
 
   async function submit(v: ExpenseValues, files: File[]) {
     const prepared: QueuedFile[] = []
@@ -44,12 +46,20 @@ export function AddExpense({ cars, methods, carId, toast, onSaved }: Props) {
     toast(failed ? `Saved ${rm(v.amount_cents)}, but ${failed} receipt failed${reason ? ': ' + reason : ''}. Add it from Edit.` : `Saved ${rm(v.amount_cents)}`)
     setN((x) => x + 1)
     onSaved()
+    // A workshop bill: offer to tick off what was done, so the reminders reset.
+    if (v.category === 'service' || v.category === 'parts') {
+      api.get<ServiceData>(`/service?car_id=${v.car_id}`).then((d) => { if (d.reminders.length) setLog({ v, reminders: d.reminders }) }).catch(() => {})
+    }
   }
 
   return (
     <>
       <div className="pagehead"><h1 className="disp">Add expense</h1></div>
       <ExpenseForm key={n} cars={cars} methods={methods} carId={carId} submitLabel="Save expense" onSubmit={submit} />
+      {log && (
+        <LogSheet title="What was done?" carId={log.v.car_id} reminders={log.reminders} preset={[]} date={log.v.date} km={log.v.odometer_km}
+          onClose={() => setLog(null)} onSaved={(c) => { setLog(null); toast(`${c} ${c === 1 ? 'reminder' : 'reminders'} updated`); onSaved() }} />
+      )}
     </>
   )
 }

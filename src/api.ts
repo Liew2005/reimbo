@@ -1,6 +1,6 @@
 export class AuthError extends Error {}
 export class ApiError extends Error {
-  constructor(message: string, public needs2fa = false) { super(message) }
+  constructor(message: string, public needs2fa = false, public needsConfirm = false) { super(message) }
 }
 
 let onUnauthorized: (() => void) | null = null
@@ -14,7 +14,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
   if (!res.ok) {
     const body = await res.json().catch(() => ({}))
-    throw new ApiError(body.error || res.statusText, !!body.needs_2fa)
+    throw new ApiError(body.error || res.statusText, !!body.needs_2fa, !!body.needs_confirm)
   }
   return res.json() as Promise<T>
 }

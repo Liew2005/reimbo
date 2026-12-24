@@ -38,7 +38,7 @@ async function upload(expenseId, svg) {
 }
 
 await api('POST', '/login', { password: PASSWORD })
-const car = (await api('POST', '/cars', { name: 'Toyota Vios', plate: 'VFE 2468', notes: 'Company car' })).id
+const car = (await api('POST', '/cars', { name: 'Toyota Prius C', plate: 'VFE 2468', notes: 'Company car' })).id
 const methods = await api('GET', '/payment-methods')
 const own = methods.find((m) => m.claimable).id
 const card = methods.find((m) => !m.claimable).id
@@ -76,9 +76,10 @@ await api('PATCH', `/claims/${c2.id}`, { status: 'submitted' })
 
 await api('POST', '/odometer', { car_id: car, km: 48250, date: daysAgo(3) })
 await api('POST', `/cars/${car}/default-reminders`, {})
-const svc = await api('GET', `/service?car_id=${car}`)
-const done = [[39600, 150], [44000, 120], [30500, 400], [46000, 60]]
-for (const [i, r] of svc.reminders.slice(0, done.length).entries()) {
-  await api('PUT', `/reminders/${r.id}`, { car_id: car, name: r.name, interval_km: r.interval_km, interval_months: r.interval_months, last_done_km: done[i][0], last_done_date: daysAgo(done[i][1]) })
+await api('POST', `/cars/${car}/roadmap`, { model_key: 'toyota-prius-c-nhp10', year: 2018, items: ['engine_oil', 'brake_fluid', 'hv_filter', 'cabin_filter', 'air_filter', 'transmission_fluid', 'spark_plugs', 'coolant'] })
+const { reminders } = await api('GET', `/service?car_id=${car}`)
+// [name starts with, km, days ago]
+for (const [name, km, d] of [['Engine oil', 42100, 150], ['Tyre rotation', 47400, 33], ['Brake fluid', 24000, 690], ['Clean hybrid', 24000, 690], ['Road tax', null, 200], ['Insurance', null, 200]]) {
+  await api('POST', '/service-log', { car_id: car, date: daysAgo(d), km, ids: [reminders.find((r) => r.name.startsWith(name)).id] })
 }
 console.log('Seeded demo data for car', car)

@@ -31,7 +31,10 @@ Track car spending (service, parts, add-ons, fuel, tolls), keep every receipt, a
 5. **Safety net (done):** weekly R2 snapshot (keep 8), client-side ZIP backup, restore script, daily reminder email via Resend.
 6. **Polish (done):** redesigned UI (light/dark), PNG app icons, search, summary by category and month, running cost per km, offline queue with auto-upload.
 7. **Open source (done):** self-deploy guide, template `wrangler.jsonc` with a git-ignored `wrangler.local.jsonc`, config check on start-up, `check:public` leak scanner, configurable email sender.
-8. **Ideas, not started:**
+8. **Service roadmap (done):** per-model schedules with sources (Prius C, X70 1.8 6AT and 7DCT), usage-based prediction, two-year visit plan, service log, staged reminder emails, odometer nudge.
+9. **Ideas, not started:**
+   - AI lookup of schedules for cars not in the library (needs the user's own API key, review before saving)
+   - More models in the library
    - Fuel tracking (litres, price per litre, km/L)
    - Currency and time zone as settings instead of code
    - Automated tests (Vitest for the Worker, Playwright for the offline flow)

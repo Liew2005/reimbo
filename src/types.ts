@@ -96,12 +96,29 @@ export type Reminder = {
   next_date: string | null
   km_left: number | null
   days_left: number | null
+  template_key: string | null
+  first_km: number | null
+  due_date: string | null
+  due_days: number | null
+  due_by: 'km' | 'time' | null
   status: 'ok' | 'soon' | 'overdue' | 'unknown'
   progress: number
 }
 
+export type CarProfile = { id: number; name: string; model_key: string | null; year: number | null; registered: string | null; monthly_km: number | null; heavy_use: number }
+
+export type OdoPoint = { id: number; km: number; date: string; source: string }
+
+export type Visit = { date: string; km: number | null; items: { id: number; name: string }[] }
+
 export type ServiceData = {
-  odometer: { km: number; date: string; source: string } | null
+  odometer: OdoPoint | null
+  /** Today's predicted odometer, when there is enough data. */
+  estimate: { km: number; per_month: number; basis: 'recent' | 'older' | 'manual' | 'lifetime' } | null
+  /** Readings left out because they look like typos. */
+  ignored: OdoPoint[]
+  visits: Visit[]
+  car: CarProfile
   reminders: Reminder[]
   today: string
 }

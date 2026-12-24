@@ -178,6 +178,11 @@ label > .lab { display: block; margin-bottom: 6px; }
 .checkrow { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
 
 /* ---------- service ---------- */
+.visits { list-style: none; margin: 0; padding: 4px 0 0; }
+.visits li { position: relative; padding: 10px 0 14px 22px; display: grid; gap: 3px; }
+.visits li::before { content: ''; position: absolute; left: 3px; top: 16px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+.visits li::after { content: ''; position: absolute; left: 7px; top: 29px; bottom: -14px; width: 1px; background: var(--line); }
+.visits li:last-child::after { display: none; }
 .rem { padding: 14px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
 .bar { height: 6px; border-radius: 3px; background: var(--surface2); overflow: hidden; }
 .bar > i { display: block; height: 100%; border-radius: 3px; transform-origin: left; animation: grow .6s both; }

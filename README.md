@@ -27,7 +27,8 @@ It was built for a company car paid for in a mix of ways (own pocket, company ca
 - **Claims with a paper trail.** Build a claim from unclaimed items, edit a draft, and track it through draft, submitted and reimbursed. Submitted items are locked.
 - **A report your finance team will accept.** PDF with an items table, totals and a numbered receipt appendix. PDF receipts are merged in page by page as real, searchable pages. CSV and a ZIP of receipts too.
 - **Search and summary.** Search by vendor, note, category or amount. Spend by category and month, and running cost per km from odometer readings.
-- **Service reminders.** By km or date, with a banner in the app and an optional daily email.
+- **Service roadmap.** Pick your car model and get the manufacturer's recommended services, each with its source. Reimbo learns how much you drive, predicts when each item is due, and groups them into workshop visits.
+- **Reminders before it is late.** By km or time, whichever comes first: a banner in the app and optional emails at 30 days, 7 days and when overdue.
 - **Locked down.** Rate-limited sign-in, TOTP two-factor with backup codes, change password in the app, and reset by email that still needs the 2FA code.
 - **Backed up.** Weekly snapshot to storage (newest 8 kept), one-tap ZIP of everything, and a restore script.
 - **Installable.** Add to the home screen on iOS or Android, with light and dark themes. Several cars, each with its own history.
@@ -42,7 +43,7 @@ It was built for a company car paid for in a mix of ways (own pocket, company ca
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/light-summary.png" width="230" /><br /><sub><b>Summary</b><br />by category, month and per km</sub></td>
-    <td align="center"><img src="docs/screenshots/light-service.png" width="230" /><br /><sub><b>Service</b><br />reminders by km or date</sub></td>
+    <td align="center"><img src="docs/screenshots/light-service.png" width="230" /><br /><sub><b>Service</b><br />roadmap and predicted visits</sub></td>
     <td align="center"><img src="docs/screenshots/dark-expenses.png" width="230" /><br /><sub><b>Dark mode</b><br />follows the phone</sub></td>
   </tr>
 </table>
@@ -135,6 +136,7 @@ node scripts/seed-demo.mjs         # optional demo data
 | `npm run deploy` | Build and deploy with your `wrangler.local.jsonc` |
 | `npm run db:remote` | Apply new migrations to your deployed database |
 | `npm run secret -- NAME` | Set a Worker secret |
+| `npm test` | Check the service prediction and schedule library |
 | `npm run check:public` | Scan for keys, emails, real URLs and your own IDs before publishing |
 
 ## Project structure
@@ -149,13 +151,16 @@ src/
 ├─ Claims.tsx         build, edit items, status, exports
 ├─ pdf.ts             PDF report with receipt appendix, CSV, ZIP
 ├─ offline.ts         IndexedDB queue and sync
-├─ Service.tsx        odometer and reminders
+├─ Service.tsx        odometer, predicted visits, reminders, service log
+├─ Roadmap.tsx        pick a car model and review its schedule
 ├─ Settings.tsx       cars, payment methods, 2FA, password, backup
 └─ styles.css         design tokens, light and dark themes
 worker/
 ├─ index.ts           auth, cars, payment methods, expenses, receipts, cron entry
 ├─ claims.ts          claims lifecycle and items
-├─ service.ts         reminders and odometer
+├─ service.ts         reminders, odometer, roadmap
+├─ predict.ts         usage rate, due dates, visit planning (pure)
+├─ schedules.ts       service schedules per car model, with sources
 ├─ twofa.ts           TOTP and backup codes
 ├─ password.ts        change and reset by email
 ├─ backup.ts          dumps and weekly snapshot
@@ -176,6 +181,7 @@ scripts/
 
 ## Roadmap
 
+- More car models in the service library (now: Toyota Prius C, Proton X70 1.8), and an optional AI lookup for the rest
 - Fuel economy (litres, price per litre, km/L)
 - Currency and time zone as settings (currently RM and UTC+8, see [Customising](docs/DEPLOY.md#customising-for-your-country))
 - Automated tests in CI

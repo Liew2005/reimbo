@@ -32,7 +32,9 @@ One Worker does everything. Static files come from the Worker's `assets` binding
 | --- | --- |
 | `index.ts` | Login, session, cars, payment methods, expenses, receipts, cron entry point |
 | `claims.ts` | Claims lifecycle, claim items, settings |
-| `service.ts` | Odometer readings and service reminders |
+| `service.ts` | Odometer readings, service reminders, roadmap, service log |
+| `predict.ts` | Service prediction (pure functions, `npm test`) |
+| `schedules.ts` | Manufacturer service schedules, with a source for every item |
 | `twofa.ts` | TOTP setup, enable, disable, second-factor check |
 | `backup.ts` | Full data dump, weekly R2 snapshot |
 | `reminders.ts` | Daily email for due or overdue reminders |
@@ -64,7 +66,18 @@ Money is integer sen to avoid floating point errors. Dates are `YYYY-MM-DD` in M
 - `scripts/restore.mjs` turns a dump into SQL for `wrangler d1 execute`.
 
 ## Reminders
-Cron `0 1 * * *` (09:00 Malaysia) looks for reminders that are due soon or overdue and emails a summary through Resend. Each reminder's last-sent state is stored in `auth_kv` so the same item is not mailed twice in a day.
+Cron `0 1 * * *` (09:00 Malaysia) emails through Resend. Each item is mailed about 30 days before its predicted date, again at 7 days, then weekly once overdue. The last stage sent is stored in `auth_kv` and cleared when the item is done. Cars with km-based items and an odometer reading older than 30 days get a nudge at most once a month.
+
+## Service prediction (`predict.ts`)
+1. **Clean:** odometer readings and expense odometers are merged. The longest run that never goes backwards and never exceeds 1,000 km a day is kept; the rest are shown as ignored typos.
+2. **Rate:** km per day over the last 90 days, falling back to older readings, the figure typed in by the user, then the car's lifetime average.
+3. **Due date:** the km target is turned into a date at that rate, and the earlier of km and months wins. An item is only "overdue" on a passed date or a real reading, never on an estimate.
+4. **Visits:** items are projected two years ahead and anything within 45 days is merged into one workshop visit. Road tax and insurance are left out.
+
+An item with no history stays "Set last done" rather than being guessed, unless the car has not reached its first interval yet.
+
+### Adding a car model
+Add a block to `SCHEDULES` in `worker/schedules.ts` using the manufacturer's own schedule, link the source for every item, and run `npm test`.
 
 ## Configuration
 - `wrangler.jsonc` is a template with a placeholder database ID. Each deployer copies it to the git-ignored `wrangler.local.jsonc`; `scripts/wrangler.mjs` passes that file to every wrangler command, and refuses to deploy without it.
